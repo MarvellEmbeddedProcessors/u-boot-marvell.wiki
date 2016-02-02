@@ -1,0 +1,12 @@
+General Porting Description
+===========================
+:toc:
+:toc-placement: preamble
+:toclevels: 1
+:Some attr: Some value
+
+// Need some preamble to get TOC:
+{empty}
+
+=== General
+Marvell provides the Linux Support Package (LSP) as a patch on top of the Vanilla Kernel version 3.10, 3.14 or later, which can be downloaded from www.kernel.org.
