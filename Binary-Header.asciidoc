@@ -8,9 +8,29 @@ Binary Header
 // Need some preamble to get TOC:
 {empty}
 
-The binary header is the first hardware initialization routine. Its steps are described below:
+=== General Information
+The binary header is the first hardware initialization routine.
+The binary header is executed by the Boot ROM before loading and running U-Boot.
+The binary header source code is included in the U-Boot source package in the *tools/marvell/bin_hdr* directory, but is compiled separately. Using the *doimage* tool, the binary header and U-Boot are combined into one image.
 
-=== General Initialization.
+The table below lists the binary header components and respective locations:
+[options="header"]
+[cols="2"]
+|========================
+|Component                                         |Location
+|Initial general initialization                    |src_init/
+|SERDES configuration and initialization           |src_phy/ 
+|DDR3 Initialization                               |src_ddr/
+|DDR3 Silicon Initialization                       |src_ddr/ ddr3libv2/ src/Silicon/
+|DDR3 Driver                                       |src_ddr/ ddr3libv2/ src/Driver/ddr3 
+|Common included files                             |inc/: common, ddr3_soc
+|Common utilities (such as UART, TWSI, and TIMER)  |platform/: utils sysEnv, drivers
+|System environment                                |platform/sysEnv/a38x
+|========================
+
+The binary header initialization steps are described below.
+
+=== General Initialization
 === SERDES Initialization.
 === DDR3 Initialization
 === DDR3 Silicon Initialization
