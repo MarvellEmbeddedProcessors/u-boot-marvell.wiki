@@ -1,0 +1,18 @@
+Binary Header
+=============
+:toc:
+:toc-placement: preamble
+:toclevels: 1
+:Some attr: Some value
+
+// Need some preamble to get TOC:
+{empty}
+
+The binary header is the first hardware initialization routine. Its steps are described below:
+
+=== General Initialization.
+=== SERDES Initialization.
+=== DDR3 Initialization
+=== DDR3 Silicon Initialization
+=== DDR3 Driver
+=== Suspend Wake Up
