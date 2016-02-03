@@ -2,7 +2,7 @@ Porting Binary Header
 =====================
 :toc:
 :toc-placement: preamble
-:toclevels: 2
+:toclevels: 3
 :Some attr: Some value
 
 // Need some preamble to get TOC:
@@ -33,9 +33,40 @@ The binary header initialization steps are described below.
 === General Initialization
 The general initialization component is used for tasks that must be performed prior to DDR and SERDES configurations, for example the UART initialization sequence.
 
-==== Configuring ARMADA® 38x Low Cost Flavor
+===== Configuring ARMADA® 38x Low Cost Flavor
+In contrast to all other flavors, 6W21(A383) and 6W23(A384) flavors are controlled in the software, and all the hardware limitations are enforced via U-Boot software. All other flavors have a Device ID field in the S@R register (values 0-6), The 6W21 flavors must be configured differently, as explained below, because wrong configuration might cause a problem with the interface numbers problem. 
+To enable 6W21(A383), remove the comment characters from the relevant REDUCED_FLAVOR section, defined in the *generalInit.h* file, For example, to configure 6W21(A383), the relevant section in *generalInit.h* looks like the following:
+----
+#define REDUCED_FLAVOR 0x383 /* 0x383: A383 - 6W22 */
+//#define REDUCED_FLAVOR 0x384 /* 0x384: A384 - 6W23 */
+----
+*NOTE*: The above comment in the code mentions the device 6W22 but it refers to 6W21. Since the code is frozen for 2015_T1, this comment remains as is in order to be aligned with the code.
 
-=== SERDES Initialization.
+=== SERDES Initialization
+The following section elaborates how to select the configuration for SERDES initialization.
+
+===== Lane Mode Selection
+The SERDES lane configuration setup is defined in:
+*mvHighSpeedTopologySpec-38x.c* under *tools/marvell/bin_hdr/src_phy/a38x/* with SERDES_MAP struct for each lane.
+The following example demonstrates a full configuration selection for customer board #0, the following struct is the only struct that must be changed for customer implementation.
+
+For the A38x:
+----
+SERDES_MAP CustomerBoardTopologyConfig[][MAX_SERDES_LANES] =
+{
+	/* Customer Board #0 Topology - reference from Marvell DB-BP board */
+	/* serdesType,		serdesSpeed,	serdesMode,		swapTx,		swapRx */
+	{ SATA0,		__3Gbps,	SERDES_DEFAULT_MODE,	MV_FALSE,	MV_FALSE },
+	{ PEX0,			__5Gbps,	PEX_ROOT_COMPLEX_x1,	MV_FALSE,	MV_FALSE },
+	{ PEX1,			__5Gbps,	PEX_ROOT_COMPLEX_x1,	MV_FALSE,	MV_FALSE },
+	{ SATA3,		__3Gbps,	SERDES_DEFAULT_MODE,	MV_FALSE,	MV_FALSE },
+	{ USB3_HOST0,		__5Gbps,	SERDES_DEFAULT_MODE,	MV_FALSE,	MV_FALSE },
+	{ USB3_HOST1,		__5Gbps,	SERDES_DEFAULT_MODE,	MV_FALSE,	MV_FALSE }
+}
+----
+
+===== Board Specification Structure for SERDES Configuration
+
 === DDR3 Initialization
 === DDR3 Silicon Initialization
 === DDR3 Driver
