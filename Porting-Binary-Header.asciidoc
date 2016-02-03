@@ -2,7 +2,7 @@ Porting Binary Header
 =====================
 :toc:
 :toc-placement: preamble
-:toclevels: 1
+:toclevels: 2
 :Some attr: Some value
 
 // Need some preamble to get TOC:
@@ -18,19 +18,23 @@ The table below lists the binary header components and respective locations:
 [cols="2"]
 |========================
 |Component                                         |Location
-|Initial general initialization                    |src_init/
-|SERDES configuration and initialization           |src_phy/ 
+|Initial general initialization                    |src_init/a38x/
+|SERDES configuration and initialization           |src_phy/a38x 
 |DDR3 Initialization                               |src_ddr/
-|DDR3 Silicon Initialization                       |src_ddr/ ddr3libv2/ src/Silicon/
-|DDR3 Driver                                       |src_ddr/ ddr3libv2/ src/Driver/ddr3 
-|Common included files                             |inc/: common, ddr3_soc
-|Common utilities (such as UART, TWSI, and TIMER)  |platform/: utils sysEnv, drivers
+|DDR3 Silicon Initialization                       |src_ddr/ddr3libv2/src/Silicon/
+|DDR3 Driver                                       |src_ddr/ddr3libv2/src/Driver/ddr3/
+|Common included files                             |inc/common/, inc/ddr3_soc/a38x/
+|Common utilities (such as UART, TWSI, and TIMER)  |platform/utils/, platform/sysEnv/a38x/, platform/drivers/
 |System environment                                |platform/sysEnv/a38x
 |========================
 
 The binary header initialization steps are described below.
 
 === General Initialization
+The general initialization component is used for tasks that must be performed prior to DDR and SERDES configurations, for example the UART initialization sequence.
+
+==== Configuring ARMADA® 38x Low Cost Flavor
+
 === SERDES Initialization.
 === DDR3 Initialization
 === DDR3 Silicon Initialization
