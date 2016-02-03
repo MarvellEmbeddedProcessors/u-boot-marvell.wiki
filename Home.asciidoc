@@ -1,4 +1,4 @@
 = Armada 38x U-Boot 2013.01
 
 * link:https://github.com/MarvellEmbeddedProcessors/u-boot-armada38x/wiki/General-Porting-Description[General Porting Description]
-* link:https://github.com/MarvellEmbeddedProcessors/u-boot-armada38x/wiki/Binary-Header[Binary Header]
+* link:https://github.com/MarvellEmbeddedProcessors/u-boot-armada38x/wiki/Porting-Binary-Header[Porting Binary Header]
