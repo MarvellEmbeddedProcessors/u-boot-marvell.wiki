@@ -64,6 +64,34 @@ SERDES_MAP CustomerBoardTopologyConfig[][MAX_SERDES_LANES] =
 	{ USB3_HOST1,	__5Gbps,	SERDES_DEFAULT_MODE,  MV_FALSE,  MV_FALSE }
 }
 ----
+The above configuration entries may be modified according to customer’s board needs. If a certain lane is not in use, it must be set to DEFAULT_SERDES mode.
+
+SERDES_MAP struct definition:
+----
+typedef struct {
+    SERDES_TYPE serdesType;
+    SERDES_SPEED serdesSpeed;
+    SERDES_MODE serdesMode;
+    MV_BOOL swapRx;
+    MV_BOOL swapTx;
+} SERDES_MAP;
+----
+If a specific lane's Tx/Rx polarity is swapped (on board assembly), it must be indicated accordingly in the Boolean swapTx/swapRx fields as MV_TRUE.
+
+A specific SERDES mode must be set only for the PCIe lane type. Other SERDES types must use SERDES_DEFAULT mode.
+
+See the hardware specification for optional lane selection options for different flavors:
+[options="header"]
+[cols="2"]
+|========================
+|Lane          |Options
+|Lane 0        |DEFAULT_SERDES, PEX0(X1), PEX0(X4), SATA0, SGMII0
+|Lane 1        |DEFAULT_SERDES, PEX0(X1), PEX1(X4), SATA0, SGMII0, SGMII1, USB3_HOST0, QSGMII 
+|Lane 2        |DEFAULT_SERDES, PEX1(X1), PEX2(X4), SATA1, SGMII1
+|Lane 3        |DEFAULT_SERDES, PEX3(X1), PEX3(X4), SATA3, SGMII2, USB3_HOST1, USB3_DEVICE
+|Lane 4        |DEFAULT_SERDES, PEX1, SGMII1,USB3_HOST0, USB3_DEVICE, SATA2
+|Lane 5        |DEFAULT_SERDES, PEX2, SATA2, SGMII2,USB3_HOST1, USB3_DEVICE
+|========================
 
 ===== Board Specification Structure for SERDES Configuration
 
