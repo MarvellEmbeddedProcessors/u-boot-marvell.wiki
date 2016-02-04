@@ -12,8 +12,9 @@ Porting Binary Header
 The binary header is the first hardware initialization routine.
 The binary header is executed by the Boot ROM before loading and running U-Boot.
 The binary header source code is included in the U-Boot source package in the *tools/marvell/bin_hdr* directory, but is compiled separately. Using the *doimage* tool, the binary header and U-Boot are combined into one image.
+The table below lists the binary header components and respective locations.
 
-The table below lists the binary header components and respective locations:
+*Table: Binary Header Components/Locations*
 [options="header"]
 [cols="2"]
 |========================
@@ -50,7 +51,7 @@ The SERDES lane configuration setup is defined in:
 *mvHighSpeedTopologySpec-38x.c* under *tools/marvell/bin_hdr/src_phy/a38x/* with SERDES_MAP struct for each lane.
 The following example demonstrates a full configuration selection for customer board #0, the following struct is the only struct that must be changed for customer implementation.
 
-For the A38x:
+*For the A38x:*
 ----
 SERDES_MAP CustomerBoardTopologyConfig[][MAX_SERDES_LANES] =
 {
@@ -66,7 +67,7 @@ SERDES_MAP CustomerBoardTopologyConfig[][MAX_SERDES_LANES] =
 ----
 The above configuration entries may be modified according to customer’s board needs. If a certain lane is not in use, it must be set to DEFAULT_SERDES mode.
 
-SERDES_MAP struct definition:
+*SERDES_MAP struct definition:*
 ----
 typedef struct {
     SERDES_TYPE serdesType;
@@ -80,7 +81,9 @@ If a specific lane's Tx/Rx polarity is swapped (on board assembly), it must be i
 
 A specific SERDES mode must be set only for the PCIe lane type. Other SERDES types must use SERDES_DEFAULT mode.
 
-See the hardware specification for optional lane selection options for different flavors:
+See the hardware specification for optional lane selection options for different flavors.
+
+*Table: ARMADA 38x Valid SERDES Type/Mode per Lane*
 [options="header"]
 [cols="2"]
 |========================
@@ -93,7 +96,7 @@ See the hardware specification for optional lane selection options for different
 |Lane 5    |DEFAULT_SERDES, PEX2, SATA2, SGMII2,USB3_HOST1, USB3_DEVICE
 |========================
 
-ARMADA 38x Valid SERDES Speed per Type:
+*Table: ARMADA 38x Valid SERDES Speed per Type*
 [options="header"]
 [cols="2"]
 |========================
@@ -119,8 +122,185 @@ loadTopologyFuncPtr loadTopologyFuncArr[] =
     loadTopologyCustomer,         /* Customer Board 1*/
 };
 ----
-
 === DDR3 Initialization
+DRAM initialization is performed by the DDR3 training sequence. The DDR3 training sequence binary header is executed by the Boot ROM. The training sequence object library is included in the U-Boot source package.
+
+Table below lists the DRAM initialization header files that must be modified for DRAM Initialization. These files are located in *tools/marvell/bin_hdr/inc/ddr3_soc/a38x*.
+
+*Table: DRAM Initialization Header Files*
+[options="header"]
+[cols="2"]
+|========================
+|Component                                            |Component File
+|DRAM static modes, DLB configuration                 |ddr3_a38x_vars.h and ddr3_a39x_vars.h
+|Static Initialization of Memory Controller Registers |ddr3_a38x_static.h and ddr3_a39x_static.h 
+|DDR3 Topology configuration                          |ddr3_a38x_topolgy.h and ddr3_a39x_topolgy.h
+|========================
+
+==== Binary Header Configuration
+DDR topology is the main configuration structure configured outside of the DDR3 training algorithm. The topology defines DRAM device parameters and other board-related information (DQS/Ck swap, mirroring, etc).
+The 3 tables below list the parameters that must be set in the */tools/marvell/bin_hdr/inc/ddr3_soc/a38x/ddr3_a38x_topology.h* file to configure the binary header behavior. The configuration is done by the entry in the topology map matched to the board’s board ID.
+The main topology entry type is MV_HWS_TOPOLOGY_MAP, defined in *tools/marvell/bin_hdr/inc/common*, with existing definitions for two customer boards.
+Customer board configuration entries can be changed according to customer’s board requirements.
+
+*Table: MV_HWS_TOPOLOGY_MAP*
+[options="header"]
+[cols="3"]
+|========================
+|Parameter Name       |Parameter Description          |Possible Values
+|interfaceActiveMask  |Mask of active DDR3 interfaces |Static integer bitmask per SoC (should not be modified)
+|interfaceParams      |Array of parameters for each enabled interface (for each enabled interface and within an interface for each 8-bit memory device interface), adapted interfaceParams entry must be configured - respectively) |For details see Table *Interface Parameters* below. 
+|activeBusMask        |Mask of active 8-bit memory device bus interfaces, i.e. 0xF (32BIT) is 4-busses, 32-bit configuration, 0x13(16BIT_ECC) is 16-bit configuration with ECC on bus4 |BUS_WIDTH_16BIT BUS_WIDTH_32BIT
+|========================
+
+*Table: Interface Parameters*
+[options="header"]
+[cols="3"]
+|========================
+|Parameter Name    |Parameter Description                        |Possible Values
+|asBusParams       |Per bus parameters explained below           |See Table *BusParams Fields* below
+|speedBinIndex     |Index of speed bin table will be used        |Speed bin list in *mvDdr3TopologyDef.h* 
+|busWidth          |Width of the memory device bus, 8 or 16 bits |BUS_WIDTH_8, BUS_WIDTH_16 (any value other than 16 will set bus width of 8BIT)
+|memorySize        |Total size of the DRAM |Sizes list in *mvDdr3TopologyDef.h*
+|memoryFreq        |Frequency of the DRAM (may be overwritten by sample at reset values) |List of frequencies in *mvDdr3TopologyDef.h*
+|casWL, casL       |If set to 0, will be computed at runtime using speed bin parameters, if different – overwrites speed bin parameters |Integer
+|interfaceTemp     |The interface temperature impacts the value of the refresh rate. The refresh rate depends on the frequency and temperature: a high temperature refresh rate is double the low temperature refresh rate |Temperature list in *mvDdr3TopologyDef.h*
+|========================
+
+*NOTE:* There might be more than one bus per interface and each memory device bus interface has its own quad parameters group. 
+Therefore, per active memory device bus interface, configure the 4 parameters shown in the Table *BusParams Fields* below.
+
+*Table: BusParams Fields*
+[options="header"]
+[cols="3"]
+|========================
+|Parameter Name        |Parameter Description             |Possible Values
+|csBitmask             |Chip Select bitmask               |0x1 for single CS0, 0x3 for Dual CS
+|mirrorEnableBitmask   |Mirror configuration of the bus   |0 = Not Mirrored
+1 = Mirrored 
+|isDqsSwap             |Are DQS signals swapped           |0 = Not Swapped
+1 = Swapped
+|isCkSwap              |Are CK signals swapped            |0 = Not Swapped
+1 = Swapped
+|========================
+The following topology example describes customer board #0, with single DRAM interface, single CS, speed grade of 1866L, device bus width of 8 bits, density is 4 Gb, target frequency 800 MHz and CAS calculated by speed bin, with low refresh rate. The number of octet buses supported is 5, but only 4 are used, meaning a 32-bit mode without EEC2 are used, meaning a 16-bit mode without ECC.
+
+*NOTE:* All BusParams parameters must be identical for all buses.
+
+----
+interfaceActiveMask=0x1, 
+interfaceParams:
+	asBusParams:
+		csBitmask = 0x1
+		mirrorEnableBitmask = 0
+		isDqsSwap = 0
+isCkSwap = 0
+	speedBinIndex = SPEED_BIN_DDR_1866L
+	busWidth = BUS_WIDTH_8
+	memorySize = MEM_4G
+	memoryFreq = DDR_FREQ_800
+	casWL = casL = 0
+	interfaceTemp = MV_HWS_TEMP_LOW
+activeBusMask = INTERFACE_BUS_MASK_32BIT
+MV_HWS_TOPOLOGY_MAP TopologyMap[] =
+{
+    /* 1st customer board */
+    {
+      0x1, /* active interfaces */
+    /*cs_mask, mirror, dqs_swap, ck_swap x PUPs  speed_bin, memory_width  mem_size, frequency, casL casWL      temperature */
+	{{{{0x1,0,0,0}, {0x1,0,0,0}, {0x1,0,0,0}, {0x1,0,0,0}, {0x1,0,0,0}}, SPEED_BIN_DDR_1866L, BUS_WIDTH_8, MEM_4G, DDR_FREQ_800, 0 ,   0 , MV_HWS_TEMP_LOW}},
+  INTERFACE_BUS_MASK_32BIT,  /* Bus mask */
+  INTERFACE_BUS_MASK_16BIT,  /* Bus mask */
+}
+----
+The following topology example describes customer board #0, with single DRAM interface, single CS, speed grade of 1866L, device bus width of 8 bits, density of 4-Gbit, target frequency of 800 MHz and CAS calculated by speed bin, with low refresh rate. The number of octet buses supported is 5, but 2 are used, meaning a 16-bit mode without ECC.
+
+----
+interfaceActiveMask=0x1,
+interfaceParams:
+asBusParams:
+csBitmask = 0x1
+mirrorEnableBitmask = 0
+isDqsSwap = 0
+isCkSwap = 0
+speedBinIndex = SPEED_BIN_DDR_1866L
+busWidth = BUS_WIDTH_8
+memorySize = MEM_4G
+memoryFreq = DDR_FREQ_800
+casWL = casL = 0
+interfaceTemp = MV_HWS_TEMP_LOW
+activeBusMask = INTERFACE_BUS_MASK_16BIT
+MV_HWS_TOPOLOGY_MAP TopologyMap[] =
+{
+/* 1st customer board */
+{
+0x1, /* active interfaces */
+/*cs_mask, mirror, dqs_swap, ck_swap x PUPs speed_bin, memory_width mem_size, frequency,
+casL casWL temperature */
+{{{{0x1,0,0,0}, {0x1,0,0,0}, {0x0,0,0,0}, {0x0,0,0,0}, {0x0,0,0,0}}, SPEED_BIN_DDR_1866L,
+BUS_WIDTH_8, MEM_4G, DDR_FREQ_800, 0 , 0 , MV_HWS_TEMP_LOW}},
+INTERFACE_BUS_MASK_16BIT, /* Buses mask */
+}
+----
+
+==== Device DRAM Modes of 38x
+DRAM modes structures contains the STATIC Dunit configuration per board per frequency. If the compilation flag SUPPORT_STATIC_DUNIT_CONFIG is defined, and the parameter *genericInitController* is set to 0, the DDR initialization flow executes the static configuration of DDR (rather than the dynamic algorithm). The genericInitController variable is a global variable, defined under *tools/marvell/bin_hdr/src_ddr/ddr3_init_tipv2.c*.
+DRAM mode configuration is defined in the *ddr3_a38x_vars.h* file, with existing definitions for 2 customer boards. The table entry is selected according to the board ID index, which is selected before compilation and returned by the *mvBoardIdIndexGet()* routine.
+
+The MCregs register table pointer contains register-value pairs for static initialization of the memory controller (*ddr3_a38x_mc_static.h*).
+This register table must end with register-value pair of 0,0 that marks the end of the table.
+
+In the following example, 800 represents the target DRAM frequency:
+
+----
+MV_DRAM_MODES ddr_modes[] =
+{
+/* Conf name              CPUFreq      FabFreq Chip ID  Chip/Board                       MC regs*/
+  {"a38x_customer_0_800", DDR_FREQ_800, 0,     0x0,     ARMADA_38x_CUSTOMER_BOARD_ID0,  ddr3_customer_800},
+  {"a38x_customer_1_800", DDR_FREQ_800, 0,     0x0,     ARMADA_38x_CUSTOMER_BOARD_ID1,  ddr3_customer_800},
+};
+----
+
+==== DDR3 Training Lib Internal Parameters Configuration
+The *ddr3HwsTuneTrainingParams()* function sets the number of training global parameters and passes the configuration to the training library.
+
+*NOTE:* Marvell recommends using dynamic DDR configuration.
+
+The function is implemented in ddr3_init_tipv2.c and is used per SoC as shown below:
+----
+#define MV_TUNE_TRAINING_PARAMS_CK_DELAY           160
+#define MV_TUNE_TRAINING_PARAMS_PHYREG3VAL         0xA
+
+#define MV_TUNE_TRAINING_PARAMS_PRI_DATA           123
+#define MV_TUNE_TRAINING_PARAMS_NRI_DATA           123
+#define MV_TUNE_TRAINING_PARAMS_PRI_CTRL           74
+#define MV_TUNE_TRAINING_PARAMS_NRI_CTRL           74
+
+#define MV_TUNE_TRAINING_PARAMS_P_ODT_DATA         45
+#define MV_TUNE_TRAINING_PARAMS_N_ODT_DATA	   45
+#define MV_TUNE_TRAINING_PARAMS_P_ODT_CTRL         45
+#define MV_TUNE_TRAINING_PARAMS_N_ODT_CTRL	   45
+
+#define MV_TUNE_TRAINING_PARAMS_DIC           	   0x2
+#define MV_TUNE_TRAINING_PARAMS_ODT_CONFIG         0x120012
+#define MV_TUNE_TRAINING_PARAMS_RTT_NOM		   0x44
+----
+*Table: DDR3 Training Lib Internal Parameters Configuration*
+[options="header"]
+[cols="2"]
+|========================
+|Parameter Name        |Description
+|CK_DELAY             |The delay between command and clock signals by 8-memory devices
+|CK_DELAY_16   |The delay between a command and clock signals by 16-memory devices 
+|PRI_DATA             |P-finger configuration for data driver strength
+|NRI_DATA              |N-finger configuration for data driver strength
+|========================
+
+
+==== DDR3 Logging
+
+==== DDR4 Porting
+
 === DDR3 Silicon Initialization
 === DDR3 Driver
 === Suspend Wake Up
