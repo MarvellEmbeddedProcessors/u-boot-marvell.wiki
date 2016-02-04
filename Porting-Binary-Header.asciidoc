@@ -9,8 +9,15 @@ Porting Binary Header
 {empty}
 
 === General Information
-The binary header is the first hardware initialization routine.
-The binary header is executed by the Boot ROM before loading and running U-Boot.
+The binary header is the first hardware initialization routine. It is executed by the Boot ROM before loading and running U-Boot. The execution flow of the binary header is shown below:
+
+. General Initialization
+. SERDES Initialization
+. DDR3 Initialization
+. DDR3 Silicon Initialization
+. DDR3 Driver
+. Suspend Wake Up
+
 The binary header source code is included in the U-Boot source package in the *tools/marvell/bin_hdr* directory, but is compiled separately. Using the *doimage* tool, the binary header and U-Boot are combined into one image.
 The table below lists the binary header components and respective locations.
 
@@ -350,4 +357,62 @@ The following is an example of this:
 Also update in the relevant topology entry, the *speedBinIndex* field. The list of DDR4 speed bins supported is placed in *inc/common/mvDdr3TopolgyDef.h* under the #else of the DDR3 speed bins, listed under *#ifdef CONFIG_DDR3*.
 
 === DDR3 Training
+By default, the DDR3 training is not compiled, and the pre-compiled DDR3 library file *ddr3_training_a38x.lib* is linked to the image of the binary header.
+To re-compile the DDR3 library, use the following new build flag *"-d2"* in invocation of the build script *build.pl*, that will recompile DDR3 sources under *tools\marvell\bin_hdr\src_ddr\ddr3libv2*.
+
+*NOTE:* Generally, the DDR3 sources should not be modified. To modify the DDR3 training, contact your Marvell application engineer.
+
 === Common Utilities
+This component configures common utilities, such as UART, TWSI, Timers, etc.
+
+==== Modify Default UART Interface
+UART0 is the default UART interface, and is defined in *mv_uart.c* under *tools/marvell/bin_hdr/platform/drivers*:
+----
+MV_U32 uartOffset = UART0_REG_OFFSET;
+----
+To set UART1 as the default UART interface instead of UART0:
+
+. Update the *uartOffset* definition to *UART1_REG_OFFSET*.
+. Update the *UART MPP* configuration in the correct MPP register (by default only UART0 MPP values are defined).
+ 
+The example below shows how to set UART1 MPP values for the ARMADA 38x SoC:
+
+* UART1 MPP configuration for A38x: MPP19 =0x6, and MPP20 = 0x6
+* MPP19 and MPP20 are defined in the 3rd MPP register (each MPP register consists of 8 MPP values)
+----
+MV_U32 regData = MV_REG_READ(MPP_CONTROL_REG(2));
+regData |= 0x00066000;
+MV_REG_WRITE(MPP_CONTROL_REG(2), regData);
+----
+
+==== Adding or Updating Binary Header Components
+This section describes how to add or update an existing binary header component.
+
+===== Component Name and Main Function
+The structure MV_BINARY_HEADER_COMPONENTS defined in *tools/marvell/bin_hdr/in_common/mvBinHdrComponents.h* defines a component's name and its main function.
+
+*CAUTION:* Do not use the Marvell proprietary board names. Instead, create new names. The Marvell naming may imply a specific implementation of the Marvell board that may not be relevant to a customer board.
+
+The main function of a component must be defined in the following format:
+----
+MV_STATUS (*ComponentFunc) (void);
+----
+
+For example, the general initialization sequence is stated by:
+----
+MV_STATUS mvGeneralInit(void);
+----
+
+The main dispatcher calls the component's main function in the BIN_HEADER_COMPONENT_TABLE. This table must end with a NULL entry.
+----
+typedef struct _binaryHeaderComponent {
+   char *ComponentName; /* component name */
+   MV_STATUS (*ComponentFunc) (void); /* main function */
+} MV_BINARY_HEADER_COMPONENTS;
+----
+
+The component’s main function must return MV_OK for U-Boot execution to continue.
+
+===== Compilation
+
+===== Adding a New Component to the Binary Header
