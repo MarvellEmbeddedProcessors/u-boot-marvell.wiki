@@ -2,7 +2,7 @@ Porting Binary Header
 =====================
 :toc:
 :toc-placement: preamble
-:toclevels: 3
+:toclevels: 4
 :Some attr: Some value
 
 // Need some preamble to get TOC:
@@ -414,5 +414,21 @@ typedef struct _binaryHeaderComponent {
 The component’s main function must return MV_OK for U-Boot execution to continue.
 
 ===== Compilation
+Each component is compiled twice: the first time for normal operation and the second time for booting from UART.
+
+*NOTE:* Printing output via UART is disabled for the second image created for booting from UART.
 
 ===== Adding a New Component to the Binary Header
+To add a new component to the binary header:
+
+. Create a new directory in *tools/marvell/bin_hdr*.
+* For example, *tools/marvell/bin_hdr/src_<component_name>*.
+. Place the component source code and makefile in the new component directory.
+. Edit the makefile:
+* Add the component directory to the COMPONENT_SUBDIRS.
+* Add the component library name to the HDR_COMPONENT.
+* Add the UART component library name to HDR_COMPONENT_UART.
+. Open and edit *mvBinHdrComponents.h* that is placed in the directory *tools/marvell/bin_hdr/inc/common*: 
+* Add the new entry to table BIN_HEADER_COMPONENT_TABLE.
+* Add the main component subroutine definition.
+. Recompile U-Boot.
