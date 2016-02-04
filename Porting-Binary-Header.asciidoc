@@ -289,17 +289,65 @@ The function is implemented in ddr3_init_tipv2.c and is used per SoC as shown be
 [options="header"]
 [cols="2"]
 |========================
-|Parameter Name        |Description
+|Parameter Name       |Description
 |CK_DELAY             |The delay between command and clock signals by 8-memory devices
-|CK_DELAY_16   |The delay between a command and clock signals by 16-memory devices 
+|CK_DELAY_16          |The delay between a command and clock signals by 16-memory devices 
 |PRI_DATA             |P-finger configuration for data driver strength
-|NRI_DATA              |N-finger configuration for data driver strength
+|NRI_DATA             |N-finger configuration for data driver strength
+|PRI_CTRL             |P-finger configuration for control driver strength
+|NRI_CTRL             |N-finger configuration for control driver strength
+|P_ODT_DATA           |P-finger configuration for data ODT (On-die termination)
+|P_ODT_CTRL           |Reserved, but not in use
+|N_ODT_CTRL           |Reserved, but not in use
+|DIC                  |SDRAM Output Driver Impedance Control
+|ODT_CONFIG           |Marvell ODT (On-die termination) control
+|RTT_NOM              |SDRAM Input Nominal ODT (On-die termination)
+|RTT_WR               |SDRAM Input Dynamic ODT (On-die termination)
 |========================
-
+The default defines is configured according to the Marvell recommendation (Marvell recommends using dynamic DDR configuration). Each define may be changed to a different value according to Marvell field engineer recommendations.
 
 ==== DDR3 Logging
+The purpose of DDR3 logs is to support DDR3 debugging. Table *Log Levels* describes the logging options.
+   
+The DDR3 logging level can be modified by calling *ddr3HwsSetLogLevel()* function with blocks and levels defined in *tools/marvell/bin_hdr/inc/common/mvDdr3LoggingDef.h*.
+
+Table *Log Levels* describes the log levels that can be selected. Contact your Marvell field application engineer with these logs if there is a problem.
+
+*Table: Log Levels*
+[options="header"]
+[cols="3"]
+|========================
+|Debug Block         |Log Level                     |Description
+|First stage         |MV_DEBUG_BLOCK_TRAINING_MAIN  |High-level information and status of each stage (run/passed/failed)
+|Second stage (various stages of training)          |MV_DEBUG_BLOCK_STATIC |Static configuration stages, not run in default 
+|                    |MV_DEBUG_BLOCK_LEVELING       |Read/write leveling stages
+|                    |MV_DEBUG_BLOCK_CENTRALIZATION |Centralization stages
+|                    |MV_DEBUG_BLOCK_PBS            |PBS stages
+|Last stage          |MV_DEBUG_BLOCK_IP             |IP engine low-level function dumps
+|                    |MV_DEBUG_STAGES_REG_DUMP      |Register dumps in significant training stages
+|                    |MV_DEBUG_BLOCK_ACCESS         |Read/write trace for all registers
+|Other               |MV_DEBUG_BLOCK_BIST           |Not relevant for SoC
+|                    |MV_DEBUG_BLOCK_ALG            |VREF stage, not supported yet
+|                    |MV_DEBUG_BLOCK_DEVICE         |SoC-specific configurations
+|                    |MV_DEBUG_BLOCK_ALL            |All excluding IP and REG_DUMP, that must be enabled separately
+|========================
+By default, all logs are configured to the error log level by the following call:
+*ddr3HwsSetLogLevel(MV_DEBUG_BLOCK_ALL, DEBUG_LEVEL_ERROR);* under *tools/marvell/bin_hdr/src_ddr/ddr3_init_tipv2.c*
+
+For example, to enable memory dumps in significant algorithms, call *ddr3HwsSetLogLevel()* again, after exiting the previous call, as shown below:
+----
+ddr3HwsSetLogLevel(MV_DEBUG_STAGES_REG_DUMP, DEBUG_LEVEL_TRACE);
+ddr3HwsSetLogLevel(MV_DEBUG_BLOCK_TRAINING_MAIN, DEBUG_LEVEL_TRACE);
+----
 
 ==== DDR4 Porting
+DDR4 porting is the same as DDR3 porting. To compile the U-Boot image, add the *"-m 4"* option to invocation of the *build.pl*.
+The following is an example of this:
+----
+/build.pl -f spi -v 15t1 -i spi -b armada_38x_customer0 –c -m4
+/build.pl -f spi -v 15t1 -i spi -b armada_39x_customer0 –c -m4
+----
+Also update in the relevant topology entry, the *speedBinIndex* field. The list of DDR4 speed bins supported is placed in *inc/common/mvDdr3TopolgyDef.h* under the #else of the DDR3 speed bins, listed under *#ifdef CONFIG_DDR3*.
 
 === DDR3 Silicon Initialization
 === DDR3 Driver
