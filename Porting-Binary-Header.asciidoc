@@ -349,6 +349,5 @@ The following is an example of this:
 ----
 Also update in the relevant topology entry, the *speedBinIndex* field. The list of DDR4 speed bins supported is placed in *inc/common/mvDdr3TopolgyDef.h* under the #else of the DDR3 speed bins, listed under *#ifdef CONFIG_DDR3*.
 
-=== DDR3 Silicon Initialization
-=== DDR3 Driver
-=== Suspend Wake Up
+=== DDR3 Training
+=== Common Utilities
