@@ -2,3 +2,4 @@
 
 * link:https://github.com/MarvellEmbeddedProcessors/u-boot-armada38x/wiki/General-Porting-Description[General Porting Description]
 * link:https://github.com/MarvellEmbeddedProcessors/u-boot-armada38x/wiki/Porting-Binary-Header[Porting Binary Header]
+* link:https://github.com/MarvellEmbeddedProcessors/u-boot-armada38x/wiki/Porting-Hardware-Adaptation-Layer[Porting Hardware Adaptation Layer]
