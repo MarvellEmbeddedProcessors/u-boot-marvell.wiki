@@ -14,11 +14,11 @@ Board-level and low-level hardware functionality can be implemented in the Hardw
 U-Boot files are located in *board/mv_ebu/a38x/armada_38x_family*.
  Linux files are located in *arch/arm/mach-armada38x/armada_38x_family*.
 
-*NOTE:* HAL files are not relevant for Linux 3.10.
+*NOTE:* HAL files are not relevant for Linux 3.10 (see Wiki "Linux Porting" in the repository *linux-armada38x*: link:https://github.com/MarvellEmbeddedProcessors/linux-armada38x/wiki/Linux-Porting-Guide[Linux Porting Guide]).
 
 === MPP Configuration
 MPP Configuration
-Each of the MPPs is described by 4 bits. There are 8 MPP (8 for all except for 5 for msys) values in a group, one value for each MPP register. 
+Each of the MPPs is described by 4 bits. There are 8 MPP values in a group, one value for each MPP register. 
 To set a certain MPP as GPIO, set its corresponding bit value as 0x0.
 The MPP configuration is defined in the *mvBoardEnvSpec.h*, *mvBoardEnvSpec38x.h* that is found under the *board/mv_ebu/a38x/armada_38x_family/boardEnv*.
 
@@ -75,10 +75,10 @@ The MV_BOARD_INFO structure includes the following relevant fields:
 |========================
 |Field                        |Description
 |boardName                    |String for board name
-|pBoardMppConfigValue         |MPP configuration struct 
-|pDevCsInfo                   |Device bus / NAND controller configuration struct
-|pBoardTwsiDev                |Struct describing I2C devices on the board
-|pBoardMacInfo                |Struct describing Ethernet PHY / Switch speed and Serial Management Interface (SMI) addresses
+|pBoardMppConfigValue         |MPP configuration struct (see Section link:https://github.com/MarvellEmbeddedProcessors/u-boot-armada38x/wiki/Porting-Hardware-Adaptation-Layer/#mpp-configuration [MPP Configuration] for details) 
+|pDevCsInfo                   |Device bus / NAND controller configuration struct (see Section link:https://github.com/MarvellEmbeddedProcessors/u-boot-armada38x/wiki/Porting-Hardware-Adaptation-Layer/#nor--spi-configuration[NOR /SPI Configuration] for details)
+|pBoardTwsiDev                |Struct describing I2C devices on the board (see Section link:https://github.com/MarvellEmbeddedProcessors/u-boot-armada38x/wiki/Porting-Hardware-Adaptation-Layer/#i2c-configuration[I2C Configuration] for details)
+|pBoardMacInfo                |Struct describing Ethernet PHY / Switch speed and Serial Management Interface (SMI) addresses (see Section link:https://github.com/MarvellEmbeddedProcessors/u-boot-armada38x/wiki/Porting-Hardware-Adaptation-Layer/#phy-configuration [PHY Configuration] for details)
 |configAutoDetect             |Boolean indicating if board utilizes configuration auto-detection sequence.
 Must set to MV_FALSE for customer static configuration.
 |pIoExp                       |IO expander configuration values (set to NULL if no IO expander on board)
@@ -86,7 +86,7 @@ Must set to MV_FALSE for customer static configuration.
 |pBoardTdmInt2CsInfo          |Array indicating SPI CS number corresponding to SLIC device ID
 |boardTdmInfoIndex            |Index to numBoardTdmInfo array
 |pBoardTdmSpiInfo             |SPI interface number per device
-|pBoardUsbInfo                |Struct describing USB mapping per board
+|pBoardUsbInfo                |Struct describing USB mapping per board (see Section link:https://github.com/MarvellEmbeddedProcessors/u-boot-armada38x/wiki/Porting-Hardware-Adaptation-Layer/#usb-mapping [USB Mapping] for details)
 |numBoardUsbInfo              |Number of USB devices in *pBoardUsbInfo* structure.
 |========================
 
