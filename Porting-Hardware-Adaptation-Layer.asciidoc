@@ -76,7 +76,7 @@ The MV_BOARD_INFO structure includes the following relevant fields:
 |Field                        |Description
 |boardName                    |String for board name
 |pBoardMppConfigValue         |MPP configuration struct (see Section link:https://github.com/MarvellEmbeddedProcessors/u-boot-armada38x/wiki/Porting-Hardware-Adaptation-Layer/#mpp-configuration[MPP Configuration] for details) 
-|pDevCsInfo                   |Device bus / NAND controller configuration struct (see Section link:https://github.com/MarvellEmbeddedProcessors/u-boot-armada38x/wiki/Porting-Hardware-Adaptation-Layer/#nor--spi-configuration[NOR / SPI Configuration] for details)
+|pDevCsInfo                   |Device bus / NAND controller configuration struct (see Section link:https://github.com/MarvellEmbeddedProcessors/u-boot-armada38x/wiki/Porting-Hardware-Adaptation-Layer/#nor-and-spi-configuration[NOR and SPI Configuration] for details)
 |pBoardTwsiDev                |Struct describing I2C devices on the board (see Section link:https://github.com/MarvellEmbeddedProcessors/u-boot-armada38x/wiki/Porting-Hardware-Adaptation-Layer/#i2c-configuration[I2C Configuration] for details)
 |pBoardMacInfo                |Struct describing Ethernet PHY / Switch speed and Serial Management Interface (SMI) addresses (see Section link:https://github.com/MarvellEmbeddedProcessors/u-boot-armada38x/wiki/Porting-Hardware-Adaptation-Layer/#phy-configuration[PHY Configuration] for details)
 |configAutoDetect             |Boolean indicating if board utilizes configuration auto-detection sequence.
@@ -267,8 +267,8 @@ MV_DEV_CS_INFO armada_38x(or armada_39x)_customerInfoBoardDeCsInfo[] = {
 }
 ----
 
-==== Enable CPSS / Switching Services Commands in ARMADA 38x
-To enable CPSS / Switching Services commands, enable the isAmc entry in the board structure, in the *mvBoardEnvSpec38x.c* file, as shown below:
+==== Enable CPSS Switching Services Commands in ARMADA 38x
+To enable CPSS Switching Services commands, enable the isAmc entry in the board structure, in the *mvBoardEnvSpec38x.c* file, as shown below:
 ----
 .isAmc = MV_TRUE
 ----
