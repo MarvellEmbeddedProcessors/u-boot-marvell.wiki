@@ -267,8 +267,8 @@ MV_DEV_CS_INFO armada_38x(or armada_39x)_customerInfoBoardDeCsInfo[] = {
 }
 ----
 
-==== Enable CPSS/Switching Services Commands in ARMADA 38x
-To enable CPSS/Switching Services commands, enable the isAmc entry in the board structure, in the *mvBoardEnvSpec38x.c* file, as shown below:
+==== Enable CPSS / Switching Services Commands in ARMADA 38x
+To enable CPSS / Switching Services commands, enable the isAmc entry in the board structure, in the *mvBoardEnvSpec38x.c* file, as shown below:
 ----
 .isAmc = MV_TRUE
 ----
