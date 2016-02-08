@@ -303,7 +303,7 @@ MV_BOARD_USB_INFO armada_38x_customer_0_InfoBoardUsbInfo[] = {
 ==== SOHO Switch Configuration in ARMADA 38x
 To configure the SOHO Switch definition, update the MV_BOARD_SWITCH_INFO structure according to the following, or place NULL in the pointer (pSwitchInfo) in location in the board information structure.
 For the Linux configuration, see Section "SOHO Switch" on Linux Porting Guide of the *linux-armada38x* repository:
-link:https://github.com/MarvellEmbeddedProcessors/linux-armada38x/wiki/Linux-Porting-Guide#soho-switch[Linux Porting Guide]
+link:https://github.com/MarvellEmbeddedProcessors/linux-armada38x/wiki/Linux-Porting-Guide#soho-switch[Linux Porting Guide - SOHO Switch]
 
 The following table describes the MV_BOARD_SWITCH_INFO structure definition:
 
