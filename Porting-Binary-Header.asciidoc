@@ -165,7 +165,7 @@ Customer board configuration entries can be changed according to customer’s bo
 [cols="3"]
 |========================
 |Parameter Name    |Parameter Description                        |Possible Values
-|asBusParams       |Per bus parameters explained below           |See *Table BusParams Fields* below
+|asBusParams       |Per bus parameters explained below           |See Table *BusParams Fields* below
 |speedBinIndex     |Index of speed bin table will be used        |Speed bin list in *mvDdr3TopologyDef.h* 
 |busWidth          |Width of the memory device bus, 8 or 16 bits |BUS_WIDTH_8, BUS_WIDTH_16 (any value other than 16 will set bus width of 8BIT)
 |memorySize        |Total size of the DRAM |Sizes list in *mvDdr3TopologyDef.h*
@@ -175,7 +175,7 @@ Customer board configuration entries can be changed according to customer’s bo
 |========================
 
 *NOTE:* There might be more than one bus per interface and each memory device bus interface has its own quad parameters group. 
-Therefore, per active memory device bus interface, configure the 4 parameters shown in the *Table BusParams Fields* below.
+Therefore, per active memory device bus interface, configure the 4 parameters shown in the Table *BusParams Fields* below.
 
 *Table: BusParams Fields*
 [options="header"]
