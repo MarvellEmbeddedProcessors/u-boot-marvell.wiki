@@ -1,0 +1,84 @@
+Porting Hardware Adaptation Layer
+=================================
+:toc:
+:toc-placement: preamble
+:toclevels: 3
+:Some attr: Some value
+
+// Need some preamble to get TOC:
+{empty}
+
+=== General Information
+The ARMADA 39x and ARMADA 38x SoCs share the same HAL code, under the ARMADA 38x family. 
+Board-level and low-level hardware functionality can be implemented in the Hardware Abstraction Layer (HAL).
+U-Boot files are located in *board/mv_ebu/a38x/armada_38x_family*.
+ Linux files are located in *arch/arm/mach-armada38x/armada_38x_family*.
+
+*NOTE:* HAL files are not relevant for Linux 3.10.
+
+=== MPP Configuration
+MPP Configuration
+Each of the MPPs is described by 4 bits. There are 8 MPP (8 for all except for 5 for msys) values in a group, one value for each MPP register. 
+To set a certain MPP as GPIO, set its corresponding bit value as 0x0.
+The MPP configuration is defined in the *mvBoardEnvSpec.h*, *mvBoardEnvSpec38x.h* that is found under the *board/mv_ebu/a38x/armada_38x_family/boardEnv*.
+
+The ARMADA 38x customer board #0 uses the following MPP configuration:
+----
+#define A38x_CUSTOMER_BOARD_0_MPP0_7		0x11111111
+#define A38x_CUSTOMER_BOARD_0_MPP8_15		0x11111111
+#define A38x_CUSTOMER_BOARD_0_MPP16_23		0x11266011
+#define A38x_CUSTOMER_BOARD_0_MPP24_31		0x22222011
+#define A38x_CUSTOMER_BOARD_0_MPP32_39		0x22200002
+#define A38x_CUSTOMER_BOARD_0_MPP40_47		0x40042022
+#define A38x_CUSTOMER_BOARD_0_MPP48_55		0x55550555
+#define A38x_CUSTOMER_BOARD_0_MPP56_63		0x00005550
+----
+In the above example for the A38x, the fourth MPP set (MPP24_31) is configured to: MPP24-26 = 0x1, MPP27-31 = 0x2.
+
+=== GPIO Configuration
+To set a certain MPP as GPIO, set its corresponding MPP bit value to 0x0.
+
+The GPIO configuration set is divided into 2 groups - Low and Medium. Each represents a bitmap of 32-bit GPIOs.
+In the *mvBoardEnvSpec.h*, *mvBoardEnvSpec38x.h* files, which is located under the *board/mv_ebu/a38x/armada_38x_family/boardEnv*, configure the GPIO as either output or input state, and set the output value and polarity of every pin. 
+The defined values modify the matching GPIO Data Out, Data Out Enable Control, and Data In Polarity registers:
+
+* GPIO Output Enable: to enable Data Out GPIO, set its corresponding bit to ‘0’ in the GPP_OUT_ENA parameter (‘1’ indicating input GPIO input)
+* GPIO Data out value: relevant only if GPIO is set to output, and its value is selected in the GPP_OUT_VAL parameter 
+* GPIO input Polarity: relevant only if GPIO is set to input, and set in the GPP_POL parameter: ‘1’ – active low ‘0’ – active high.
+
+The ARMADA 38x customer board #0 uses the following GPIO configuration:
+----
+#define A38x_CUSTOMER_BOARD_0_GPP_OUT_ENA_LOW (~(BIT1 | BIT4 | BIT6 | BIT7 | BIT8 | BIT9 | BIT10 | \
+                                               BIT11 | BIT19 | BIT20 | BIT22 | BIT23 | BIT25 | BIT26 | \
+                                               BIT27 | BIT29 | BIT30 | BIT31))
+#define A38x_CUSTOMER_BOARD_0_GPP_OUT_ENA_MID (~(BIT0 | BIT1 | BIT2 | BIT3 | BIT4 | BIT15 | BIT16 |\
+                                               BIT17 | BIT18))
+#define A38x_CUSTOMER_BOARD_0_GPP_OUT_VAL_LOW (~(BIT1 | BIT4 | BIT6 | BIT7 | BIT8 | BIT9 | BIT10 | \
+                                                 BIT11 | BIT19 | BIT22 | BIT23 | BIT25 | BIT26 | \
+                                                 BIT27 | BIT29 | BIT30 | BIT31))
+#define A38x_CUSTOMER_BOARD_0_GPP_OUT_VAL_MID 0x0
+#define A38x_CUSTOMER_BOARD_0_GPP_POL_LOW     0x0
+#define A38x_CUSTOMER_BOARD_0_GPP_POL_MI      0x0
+----
+In the above example, GPIOs 1,4,6-11,19,29,22,23,25,and 26 are set to output (in OUT_ENA_LOW) with value 1 (in OUT_VAL_LOW).
+
+=== Customer Board Specification Structure
+The board configuration specific structures are defined for each supported board in the MV_BOARD_INFO structure and are located in *board/mv_ebu/a38x/armada_38x_famil/boardEnv/mvBoardEnvSpec38x.c*.
+Both customer boards use the board structure *armada_38x_customer_board_0_Info*.
+To support a second customer board, duplicate the *armada_38x_customer_board_0_Info* struct, customize it according to board specification, and set it as the second entry of the array *customerBoardInfoTbl* (replace it with the second entry of *armada_38x_customer_board_0_Info*).
+
+The MV_BOARD_INFO structure includes the following relevant fields:
+
+*Table: MV_BOARD_INFO Structure*
+[options="header"]
+[cols="2"]
+|========================
+|Field                                         |Description
+|boardName                    |String for board name
+|pBoardMppConfigValue           |MPP configuration struct 
+|pDevCsInfo                               |Device bus / NAND controller configuration struct
+|pBoardTwsiDev                       |Struct describing I2C devices on the board
+|========================
+
+*NOTE:* Marvell recommends initializing board-related information that is not included in the board specification in the *mvBoardEnvInit()* function located in the *board/mv_ebu/a38x/armada_38x_family/boardEnv/mvBoardEnvLib.c*.
+
