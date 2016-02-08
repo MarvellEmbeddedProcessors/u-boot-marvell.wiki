@@ -183,10 +183,10 @@ MV_BOARD_MAC_INFO armada_38x_customer_board_0_InfoBoardMacInfo[] =
 };
 ----
 
-==== NOR / SPI Configuration
+==== NOR and SPI Configuration
 *NOTE:* When modifying the PHY configuration, an adequate PHY initialization sequence must be used. The PHY initialization sequence is set in routine *mvBoardEgigaPhyInit()* in file *board/mv_ebu/common/USP/mv_phy.c*.
 
-For NOR / SPI configuration, update the pDevCsInfo structures or place NULL in the pointer location in the board information structure.
+For NOR and SPI configuration, update the pDevCsInfo structures or place NULL in the pointer location in the board information structure.
 
 Table MV_DEV_CS_INFO Parameters describes the MV_DEV_CS_INFO structure parameters.
 
