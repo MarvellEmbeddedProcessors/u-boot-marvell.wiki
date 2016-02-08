@@ -75,10 +75,10 @@ The MV_BOARD_INFO structure includes the following relevant fields:
 |========================
 |Field                        |Description
 |boardName                    |String for board name
-|pBoardMppConfigValue         |MPP configuration struct (see Section link:https://github.com/MarvellEmbeddedProcessors/u-boot-armada38x/wiki/Porting-Hardware-Adaptation-Layer/#mpp-configuration [MPP Configuration] for details) 
+|pBoardMppConfigValue         |MPP configuration struct (see Section link:https://github.com/MarvellEmbeddedProcessors/u-boot-armada38x/wiki/Porting-Hardware-Adaptation-Layer/#mpp-configuration[MPP Configuration] for details) 
 |pDevCsInfo                   |Device bus / NAND controller configuration struct (see Section link:https://github.com/MarvellEmbeddedProcessors/u-boot-armada38x/wiki/Porting-Hardware-Adaptation-Layer/#nor--spi-configuration[NOR /SPI Configuration] for details)
 |pBoardTwsiDev                |Struct describing I2C devices on the board (see Section link:https://github.com/MarvellEmbeddedProcessors/u-boot-armada38x/wiki/Porting-Hardware-Adaptation-Layer/#i2c-configuration[I2C Configuration] for details)
-|pBoardMacInfo                |Struct describing Ethernet PHY / Switch speed and Serial Management Interface (SMI) addresses (see Section link:https://github.com/MarvellEmbeddedProcessors/u-boot-armada38x/wiki/Porting-Hardware-Adaptation-Layer/#phy-configuration [PHY Configuration] for details)
+|pBoardMacInfo                |Struct describing Ethernet PHY / Switch speed and Serial Management Interface (SMI) addresses (see Section link:https://github.com/MarvellEmbeddedProcessors/u-boot-armada38x/wiki/Porting-Hardware-Adaptation-Layer/#phy-configuration[PHY Configuration] for details)
 |configAutoDetect             |Boolean indicating if board utilizes configuration auto-detection sequence.
 Must set to MV_FALSE for customer static configuration.
 |pIoExp                       |IO expander configuration values (set to NULL if no IO expander on board)
@@ -86,7 +86,7 @@ Must set to MV_FALSE for customer static configuration.
 |pBoardTdmInt2CsInfo          |Array indicating SPI CS number corresponding to SLIC device ID
 |boardTdmInfoIndex            |Index to numBoardTdmInfo array
 |pBoardTdmSpiInfo             |SPI interface number per device
-|pBoardUsbInfo                |Struct describing USB mapping per board (see Section link:https://github.com/MarvellEmbeddedProcessors/u-boot-armada38x/wiki/Porting-Hardware-Adaptation-Layer/#usb-mapping [USB Mapping] for details)
+|pBoardUsbInfo                |Struct describing USB mapping per board (see Section link:https://github.com/MarvellEmbeddedProcessors/u-boot-armada38x/wiki/Porting-Hardware-Adaptation-Layer/#usb-mapping[USB Mapping] for details)
 |numBoardUsbInfo              |Number of USB devices in *pBoardUsbInfo* structure.
 |========================
 
