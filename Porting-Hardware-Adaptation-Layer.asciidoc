@@ -2,7 +2,7 @@ Porting Hardware Adaptation Layer
 =================================
 :toc:
 :toc-placement: preamble
-:toclevels: 3
+:toclevels: 4
 :Some attr: Some value
 
 // Need some preamble to get TOC:
@@ -73,12 +73,281 @@ The MV_BOARD_INFO structure includes the following relevant fields:
 [options="header"]
 [cols="2"]
 |========================
-|Field                                         |Description
+|Field                        |Description
 |boardName                    |String for board name
-|pBoardMppConfigValue           |MPP configuration struct 
-|pDevCsInfo                               |Device bus / NAND controller configuration struct
-|pBoardTwsiDev                       |Struct describing I2C devices on the board
+|pBoardMppConfigValue         |MPP configuration struct 
+|pDevCsInfo                   |Device bus / NAND controller configuration struct
+|pBoardTwsiDev                |Struct describing I2C devices on the board
+|pBoardMacInfo                |Struct describing Ethernet PHY / Switch speed and Serial Management Interface (SMI) addresses
+|configAutoDetect             |Boolean indicating if board utilizes configuration auto-detection sequence.
+Must set to MV_FALSE for customer static configuration.
+|pIoExp                       |IO expander configuration values (set to NULL if no IO expander on board)
+|numBoardTdmInfo              |Array of SLIC device count per SLIC type
+|pBoardTdmInt2CsInfo          |Array indicating SPI CS number corresponding to SLIC device ID
+|boardTdmInfoIndex            |Index to numBoardTdmInfo array
+|pBoardTdmSpiInfo             |SPI interface number per device
+|pBoardUsbInfo                |Struct describing USB mapping per board
+|numBoardUsbInfo              |Number of USB devices in *pBoardUsbInfo* structure.
 |========================
 
-*NOTE:* Marvell recommends initializing board-related information that is not included in the board specification in the *mvBoardEnvInit()* function located in the *board/mv_ebu/a38x/armada_38x_family/boardEnv/mvBoardEnvLib.c*.
+*NOTE:* Marvell recommends initializing board-related information that is not included in the board specification in the *mvBoardEnvInit()* function located in the *board/mv_ebu/a38x/armada_38x_family/boardEnv/mvBoardEnvLib.c* which initializes the board environment.
 
+The following fields, specified in the MV_BOARD_INFO board specification structure. is used in the initialization process:
+
+*Table: MV_BOARD_INFO Board Initialization*
+[options="header"]
+[cols="2"]
+|========================
+|Field                        |Description
+|gppOutEnValLow/Mid/          |2*32Bit values describing GPIO output enabled pins
+|gppOutValLow/Mid/            |2*32Bit values describing GPIO output enabled values 
+|gppPolarityLow/Mid/          |2*32Bit values describing GPIO input polarity settings
+|nandFlashRead/WriteParams and nandFlashControl    |NAND interface access configuration parameters
+|norFlashRead/WriteParams     |NOR interface access configuration parameters
+|========================
+
+*NOTE:* Some MV_BOARD_INFO fields were not described in the above table, because they are not relevant for the customer porting process and must not be modified.
+
+==== I2C Configuration
+To configure the I2C device definition, update the MV_BOARD_TWSI_INFO structure or place NULL in the pointer location in the board information structure.
+
+*Table: MV_BOARD_TWSI_INFO I2C Configuration*
+[options="header"]
+[cols="2"]
+|========================
+|Field                        |Description
+|devClass                     |Device class (RTC, EXP, SATR...)
+|devClassId                   |Device Number (for similar device class) 
+|twsiDevAddr                  |I2C address
+|twsiDevAddrType              |Address type 7-bit or 10-bit addressing (ADDR7_BIT or ADDR10_BIT)
+|moreThen256                  |Boolean to indicate required address size for TWSI device
+|========================
+
+In the following example, I2C devices are defined to:
+
+* Sample At Reset I2C devices with 7-bit address type are located at 0x50 and 0x4C, respectively.
+* An IO Expander I2C device with 7-bit address type is located at 0x20 and 0x21, respectively.
+
+----
+MV_BOARD_TWSI_INFO armada_38x_customer_0_BoardTwsiDev[] = {
+	/* {{MV_BOARD_DEV_CLASS devClass, MV_U8 devClassId,MV_U8 twsiDevAddr, MV_U8 twsiDevAddrType}}*/
+	{ BOARD_DEV_TWSI_SATR,	0,	0x50, ADDR7_BIT, MV_TRUE},  /* read only for HW configuration */
+	{ BOARD_DEV_TWSI_SATR,	1,	0x4C, ADDR7_BIT, MV_FALSE},
+	{ BOARD_TWSI_IO_EXPANDER,	0,	0x20, ADDR7_BIT, MV_FALSE},
+	{ BOARD_TWSI_IO_EXPANDER,	1,	0x21, ADDR7_BIT, MV_FALSE},
+};
+----
+
+==== PHY Configuration
+*NOTE:* The PHY configuration setup must correspond to the PHY devices initialized.
+
+The PHY specification is defined in the file *mvBoardEnvLib38x.h*
+
+----
+in mvBoardEnvLib38x.h :
+typedef struct _boardMacInfo {
+	MV_BOARD_MAC_SPEED boardMacSpeed;
+	MV_32 boardEthSmiAddr;
+	MV_32 boardEthSmiAddr0;
+	MV_BOOL boardMacEnabled;
+} MV_BOARD_MAC_INFO;
+----
+
+The order of the cells in the array corresponds to the order of the physical GbE ports.
+Update the PHY device definition structure or place NULL in the pointer location in the board information structure.
+
+The table below describes a possible configuration of the PHY configuration fields.
+
+*Table: PHY Configuration Fields*
+[options="header"]
+[cols="2"]
+|========================
+|Field                        |Description
+|boardMacSpeed                |Speed capabilities (10M, 100M, 1000M, 2000M or auto)
+|boardEthSmiAddr              |PHY device located at the SMI address (-1 if the MAC is not connected to PHY, or in case of InBand Auto negotiation and SGMII) 
+|boardEthSmiAddr0             |For QUAD PHY usage only: PHY initialization address of the QUAD PHY
+|boardMacEnabled              |Enable status of the GbE port. A port is considered to be connected only if it is enabled, identified as R/SGMII and has valid MAC info entry
+|========================
+
+In the following example:
+
+* PHY device located at SMI address 0x0 with auto-speed capabilities is connected to GbE#0
+* PHY device located at SMI address 0x1 with auto-speed capabilities is connected to GbE#1.
+
+----
+MV_BOARD_MAC_INFO armada_38x_customer_board_0_InfoBoardMacInfo[] = 
+{
+	  {BOARD_MAC_SPEED_AUTO, 0x0, 0x0, MV_TRUE}
+},
+	  {BOARD_MAC_SPEED_AUTO, 0x1, 0x1, MV_TRUE},
+};
+----
+
+==== NOR / SPI Configuration
+*NOTE:* When modifying the PHY configuration, an adequate PHY initialization sequence must be used. The PHY initialization sequence is set in routine *mvBoardEgigaPhyInit()* in file *board/mv_ebu/common/USP/mv_phy.c*.
+
+For NOR / SPI configuration, update the pDevCsInfo structures or place NULL in the pointer location in the board information structure.
+
+Table MV_DEV_CS_INFO Parameters describes the MV_DEV_CS_INFO structure parameters.
+
+*Table: MV_DEV_CS_INFO Parameters*
+[options="header"]
+[cols="3"]
+|========================
+|Field          |Description                         |Options
+|deviceCS       |Device chip select                  |
+|params         |Not in use, for debug purposes only | 
+|devClass       |Device class                        |
+* BOARD_DEV_NOR_FLASH
+ 
+* BOARD_DEV_NAND_FLASH
+ 
+* BOARD_DEV_SEVEN_SEG
+
+* BOARD_DEV_FPGA
+ 
+* BOARD_DEV_SRAM
+ 
+* BOARD_DEV_SPI_FLASH
+
+* BOARD_DEV_OTHER
+
+|devWidth       |Device width                         |
+* 8
+
+* 16
+
+* 32
+|busWidth       |Bus width                             |
+* 8
+
+* 16
+
+* 32
+
+|busNum          |Unit bus number                      |
+|active          |Boolean indicating unit status (MV_TRUE/MV_FALSE) |
+|========================
+
+*Table Board Flash Devices Configuration Example* describes a sample configuration of a board with two Flash devices.
+
+*Table: Board Flash Devices Configuration Example*
+[options="header"]
+[cols="3"]
+|========================
+|Flash Device          |Connection                           |Details
+|SPI Flash             |Device chip select                   |
+* Device class: BOARD_DEV_SPI_FLASH
+* Device width: 8
+* Bus width: 8
+|Second Flash          |NOR connected to the MV_BOOTCS chip select |
+* Device class: BOARD_DEV_NOR_FLASH
+* Device width: 16
+* Bus width: 16 
+|========================
+
+The following code describes how to configure the state described in the *Table Board Flash Devices Configuration Example*:
+----
+MV_DEV_CS_INFO armada_38x(or armada_39x)_customerInfoBoardDeCsInfo[] = {
+	/*{deviceCS, params, devType, devWidth, busWidth, busNum, active }*/
+	{ DEV_BOOCS,	N_A, BOARD_DEV_NAND_FLASH,	16,	16,	0,	MV_FALSE },	/* NAND DEV */
+	{ DEVICE_CS0,	N_A, BOARD_DEV_NAND_FLASH,	16,	16,	0,	MV_FALSE },	/* NAND DEV */
+	{ DEVICE_CS1,	N_A, BOARD_DEV_NAND_FLASH,	16,	16,	0,	MV_FALSE },	/* NAND DEV */
+	{ DEVICE_CS2,	N_A, BOARD_DEV_NAND_FLASH,	16,	16,	0,	MV_FALSE },	/* NAND DEV */
+	{ DEVICE_CS3,	N_A, BOARD_DEV_NAND_FLASH,	16,	16,	0,	MV_FALSE },	/* NAND DEV */
+	{ DEV_BOOCS,	N_A, BOARD_DEV_NOR_FLASH,	16,	16,	0,	MV_FALSE },	/* NOR DEV */
+	{ SPI_CS0,	N_A, BOARD_DEV_SPI_FLASH,	8,	8,	0,	MV_TRUE },	/* SPI DEV */
+	{ SPI_CS1,	N_A, BOARD_DEV_SPI_FLASH,	8,	8,	0,	MV_FALSE },	/* SPI DEV */
+	{ SPI_CS2,	N_A, BOARD_DEV_SPI_FLASH,	8,	8,	0,	MV_FALSE },	/* SPI DEV */
+	{ SPI_CS3,	N_A, BOARD_DEV_SPI_FLASH,	8,	8,	0,	MV_FALSE },	/* SPI DEV */
+	{ SPI_CS4,	N_A, BOARD_DEV_SPI_FLASH,	8,	8,	0,	MV_FALSE },	/* SPI DEV */
+	{ SPI_CS5,	N_A, BOARD_DEV_SPI_FLASH,	8,	8,	0,	MV_FALSE },	/* SPI DEV */
+	{ SPI_CS6,	N_A, BOARD_DEV_SPI_FLASH,	8,	8,	0,	MV_FALSE },	/* SPI DEV */
+	{ SPI_CS7,	N_A, BOARD_DEV_SPI_FLASH,	8,	8,	0,	MV_FALSE }	/* SPI DEV */
+}
+----
+
+==== Enable CPSS/Switching Services Commands in ARMADA 38x
+To enable CPSS/Switching Services commands, enable the isAmc entry in the board structure, in the *mvBoardEnvSpec38x.c* file, as shown below:
+----
+.isAmc = MV_TRUE
+----
+
+==== USB Mapping
+To configure the USB mapping to board, update the *pBoardUsbInfo* structure or place NULL in the pointer location in the board information structure in *pBoardUsbInfo*.
+
+The following table MV_BOARD_USB Structure USB Mapping describes the MV_BOARD_USB structure definition:
+
+*Table: MV_BOARD_USB Structure USB Mapping*
+[options="header"]
+[cols="2"]
+|========================
+|Field                     |Description
+|MV_UNIT_ID usbType        |USB type(USB3_UNIT_ID,USB_UNIT_ID)
+|MV_U8 usbPortNum          |USB port number
+|MV_BOOL isActive          |boolean variable, true if USB is active on the board
+|========================
+
+The environment variable *usbActive* now represents the USB host hardware number (i.e: for USB3.0 Host 1, always use usbActive=1).
+
+The following is an example of how to declare a MV_BOARD_USB structure to a specific board, in which USB port 1 is active as a USB 3.0 port:
+----
+MV_BOARD_USB_INFO armada_38x_customer_0_InfoBoardUsbInfo[] = {
+/* {MV_UNIT_ID usbType, MV_U8 usbPortNum, MV_BOOL isActive} */
+	{ USB3_UNIT_ID, 0, MV_TRUE},
+	{ USB3_UNIT_ID, 1, MV_TRUE},
+	{ USB_UNIT_ID, 0, MV_TRUE},
+};
+----
+
+==== SOHO Switch Configuration in ARMADA 38x
+To configure the SOHO Switch definition, update the MV_BOARD_SWITCH_INFO structure according to the following, or place NULL in the pointer (pSwitchInfo) in location in the board information structure.
+For the Linux configuration, see Section "SOHO Switch" on Linux Porting Guide of the *linux-armada38x* repository:
+link:https://github.com/MarvellEmbeddedProcessors/linux-armada38x/wiki/Linux-Porting-Guide#soho-switch[Linux Porting Guide]
+
+The following table describes the MV_BOARD_SWITCH_INFO structure definition:
+
+*Table: MV_BOARD_SWITCH_INFO Structure for SOHO Configuration for ARMADA 38x*
+[options="header"]
+[cols="3"]
+|========================
+|Field             |Description                        |Possible Values
+|isEnabled         |Is switch enabled                  |MV_TRUE / MV_FALSE
+|switchIrq         |PPU/IRQ                            |-1 if PPU mode / else IRQ number
+|switchPort        |Available switch ports mapping     |0..n (n max switch port number)
+|cpuPort           |Single switch CPU port             |0..n (n max switch port number)
+|connectedPort     |Defines which SoC ETH unit mapping per switch port |0,1,2 (ETH unit numbers)
+|smiScanMode       |Switch device scan mode            |
+MV_SWITCH_SMI_AUTO_SCAN_MODE
+MV_SWITCH_SMI_MANUAL_MODE
+MV_SWITCH_SMI_MULTI_ADDR_MODE
+|quadPhyAddr       |Switch SMI address                 |0x0..0xFF
+|forceLinkMask     |Force link ports mask              |Hexadecimal bit mask for forced link ports
+|isCpuPortRgmii    |Whether switch is connected to RGMII-phy   |MV_TRUE / MV_FALSE
+|========================
+
+The configuration described above is used in the following example:
+
+* switchIrq: Using PPU but not IRQ,
+* switchPort : Using 7 switch ports P0-P6
+* cpuPort: Switch CPU port is 6
+* connectedPort: eth0 connects to Switch P5 and eth1 connects to Switch P6
+* smiScanMode: Switch access mode is SMI multi-address mode
+* quadPhyAddr:  Switch SMI address is 2
+* forceLinkMask: Force link switch ports are P5 and P6
+
+----
+struct MV_BOARD_SWITCH_INFO db88f68xxSwitchInfo[] = {
+	{
+		.isEnabled = MV_FALSE,
+		.isCpuPortRgmii = MV_TRUE,
+		.switchIrq = -1,	/* set to -1 for using PPU*/
+		.switchPort = {0, 1, 2, 3, 4, 5, 6},
+		.cpuPort = 6,
+		.connectedPort = {5, 6, -1},
+		.smiScanMode = MV_SWITCH_SMI_MULTI_ADDR_MODE,
+		.quadPhyAddr = 2,
+		.forceLinkMask = 0x60
+	}
+};
+----
