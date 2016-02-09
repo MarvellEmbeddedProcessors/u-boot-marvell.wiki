@@ -139,7 +139,7 @@ MV_BOARD_TWSI_INFO armada_38x_customer_0_BoardTwsiDev[] = {
 ----
 
 ==== PHY Configuration
-*NOTE:* The PHY configuration setup must correspond to the PHY devices initialized.
+*NOTE:* The PHY configuration setup must correspond to the PHY devices initialized. See section link:https://github.com/MarvellEmbeddedProcessors/u-boot-armada38x/wiki/Porting-U-Boot#adding-support-for-a-new-phy-device[Adding Support for a New PHY Device] in the "Porting U-Boot" Wiki.
 
 The PHY specification is defined in the file *mvBoardEnvLib38x.h*
 
