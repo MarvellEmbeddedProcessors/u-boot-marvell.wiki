@@ -1,0 +1,22 @@
+Porting U-Boot
+==============
+:toc:
+:toc-placement: preamble
+:toclevels: 4
+:Some attr: Some value
+
+// Need some preamble to get TOC:
+{empty}
+
+=== Modify Default UART Interface
+UART0 is the default UART interface, and is defined in armada_38x.h under *include/configs*:
+----
+#define CONFIG_SYS_DUART_CHAN            0
+----
+To set UART1 as the default UART interface instead of UART0, change the appropriate definition to 1:
+----
+#define CONFIG_SYS_DUART_CHAN            1
+----
+
+*NOTE*: The relevant UART MPP pins must be set accordingly (see Section MPP Configuration in the "Porting Hardware Adaptation Layer" Wiki: link:https://github.com/MarvellEmbeddedProcessors/u-boot-armada38x/wiki/Porting-Hardware-Adaptation-Layer#mpp-configuration[MPP Configuration]).
+
