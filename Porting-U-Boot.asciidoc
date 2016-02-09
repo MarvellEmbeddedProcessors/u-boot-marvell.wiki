@@ -139,6 +139,6 @@ To support an SPI flash device via the other, non-default bus, the following cha
 
 * In *include/configs/armada_38x and include/configs/armada_38x.h*, set the requested SPI bus number in CONFIG_ENV_SPI_BUS, as shown below:
 ----
-#define CONFIG_ENV_SPI_BUS 01
+#define CONFIG_ENV_SPI_BUS    01
 ----
 
