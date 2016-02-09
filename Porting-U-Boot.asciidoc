@@ -39,7 +39,7 @@ The parameters are configured in *include/configs/armada_38x.h*.
 
 *NOTE*: NAND flash parameters must correspond to the actual flash device on board.
 
-==== NAND Flash Parameters for 'doimage' Tool
+==== NAND Flash Parameters for doimage Tool
 The binary header and U-Boot are compiled separately, and combined into one image using the doimage tool.
 
 The doimage options are set in the *build.pl* file, in the root directory.
@@ -63,7 +63,7 @@ else {
 }
 ----
 
-=== System Configuration — board/mv_ebu/a38x/mvSysHwConfig.h
+=== System Configuration in board/mv_ebu/a38x/mvSysHwConfig.h
 The Marvell software package uses predefined flags for adding and removing support for various interfaces and features from the compilation sequence. The following are definitions of units supported by the SoC:
 ----
 #define MV_INCLUDE_PEX
