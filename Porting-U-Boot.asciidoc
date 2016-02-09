@@ -22,7 +22,7 @@ To set UART1 as the default UART interface instead of UART0, change the appropri
 
 === Updating the U-Boot Build Files
 
-==== NAND Flash Parameters - General
+==== NAND Flash Parameters (General)
 The parameters are configured in *include/configs/armada_38x.h*.
 
 *Table: NAND Flash Parameters*
@@ -39,7 +39,7 @@ The parameters are configured in *include/configs/armada_38x.h*.
 
 *NOTE*: NAND flash parameters must correspond to the actual flash device on board.
 
-==== NAND Flash Parameters - for 'doimage' Tool
+==== NAND Flash Parameters for 'doimage' Tool
 The binary header and U-Boot are compiled separately, and combined into one image using the doimage tool.
 
 The doimage options are set in the *build.pl* file, in the root directory.
