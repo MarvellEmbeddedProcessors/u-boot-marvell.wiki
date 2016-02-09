@@ -133,7 +133,7 @@ MV_NFC_FLASH_INFO flashDeviceInfo[] = {
 === SPI Bus Configuration
 U-Boot supports an SPI flash device by default, as follows:
 
-* ARMADA 38x – via BUS# 0
+* ARMADA 38x – via bus #0
 
 To support an SPI flash device via the other, non-default bus, the following changes must be made:
 
