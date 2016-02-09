@@ -63,7 +63,9 @@ else {
 }
 ----
 
-=== System Configuration in board/mv_ebu/a38x/mvSysHwConfig.h
+=== System Configuration
+The system configuration is located in file *board/mv_ebu/a38x/mvSysHwConfig.h*.
+
 The Marvell software package uses predefined flags for adding and removing support for various interfaces and features from the compilation sequence. The following are definitions of units supported by the SoC:
 ----
 #define MV_INCLUDE_PEX
@@ -139,5 +141,4 @@ To support an SPI flash device via the other, non-default bus, the following cha
 ----
 #define CONFIG_ENV_SPI_BUS 01
 ----
-
 
