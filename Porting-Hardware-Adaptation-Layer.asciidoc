@@ -20,7 +20,7 @@ U-Boot files are located in *board/mv_ebu/a38x/armada_38x_family*.
 MPP Configuration
 Each of the MPPs is described by 4 bits. There are 8 MPP values in a group, one value for each MPP register. 
 To set a certain MPP as GPIO, set its corresponding bit value as 0x0.
-The MPP configuration is defined in the *mvBoardEnvSpec.h*, *mvBoardEnvSpec38x.h* that is found under the *board/mv_ebu/a38x/armada_38x_family/boardEnv*.
+The MPP configuration is defined in the *mvBoardEnvSpec38x.h* that is found under the *board/mv_ebu/a38x/armada_38x_family/boardEnv*.
 
 The ARMADA 38x customer board #0 uses the following MPP configuration:
 ----
@@ -33,13 +33,13 @@ The ARMADA 38x customer board #0 uses the following MPP configuration:
 #define A38x_CUSTOMER_BOARD_0_MPP48_55		0x55550555
 #define A38x_CUSTOMER_BOARD_0_MPP56_63		0x00005550
 ----
-In the above example for the A38x, the fourth MPP set (MPP24_31) is configured to: MPP24-26 = 0x1, MPP27-31 = 0x2.
+In this example, the fourth MPP set (MPP24_31) is configured to: MPP24-26 = 0x1, MPP27-31 = 0x2.
 
 === GPIO Configuration
 To set a certain MPP as GPIO, set its corresponding MPP bit value to 0x0.
 
 The GPIO configuration set is divided into 2 groups - Low and Medium. Each represents a bitmap of 32-bit GPIOs.
-In the *mvBoardEnvSpec.h*, *mvBoardEnvSpec38x.h* files, which is located under the *board/mv_ebu/a38x/armada_38x_family/boardEnv*, configure the GPIO as either output or input state, and set the output value and polarity of every pin. 
+In the *mvBoardEnvSpec38x.h* files, which is located under the *board/mv_ebu/a38x/armada_38x_family/boardEnv*, configure the GPIO as either output or input state, and set the output value and polarity of every pin. 
 The defined values modify the matching GPIO Data Out, Data Out Enable Control, and Data In Polarity registers:
 
 * GPIO Output Enable: to enable Data Out GPIO, set its corresponding bit to ‘0’ in the GPP_OUT_ENA parameter (‘1’ indicating input GPIO input)
@@ -63,7 +63,8 @@ The ARMADA 38x customer board #0 uses the following GPIO configuration:
 In the above example, GPIOs 1,4,6-11,19,29,22,23,25,and 26 are set to output (in OUT_ENA_LOW) with value 1 (in OUT_VAL_LOW).
 
 === Customer Board Specification Structure
-The board configuration specific structures are defined for each supported board in the MV_BOARD_INFO structure and are located in *board/mv_ebu/a38x/armada_38x_famil/boardEnv/mvBoardEnvSpec38x.c*.
+The board configuration specific structures are defined for each supported board in the MV_BOARD_INFO structure and are located in *board/mv_ebu/a38x/armada_38x_family/boardEnv/mvBoardEnvSpec38x.c*.
+
 Both customer boards use the board structure *armada_38x_customer_board_0_Info*.
 To support a second customer board, duplicate the *armada_38x_customer_board_0_Info* struct, customize it according to board specification, and set it as the second entry of the array *customerBoardInfoTbl* (replace it with the second entry of *armada_38x_customer_board_0_Info*).
 
@@ -81,11 +82,6 @@ The MV_BOARD_INFO structure includes the following relevant fields:
 |pBoardMacInfo                |Struct describing Ethernet PHY / Switch speed and Serial Management Interface (SMI) addresses (see Section link:https://github.com/MarvellEmbeddedProcessors/u-boot-armada38x/wiki/Porting-Hardware-Adaptation-Layer/#phy-configuration[PHY Configuration] for details)
 |configAutoDetect             |Boolean indicating if board utilizes configuration auto-detection sequence.
 Must set to MV_FALSE for customer static configuration.
-|pIoExp                       |IO expander configuration values (set to NULL if no IO expander on board)
-|numBoardTdmInfo              |Array of SLIC device count per SLIC type
-|pBoardTdmInt2CsInfo          |Array indicating SPI CS number corresponding to SLIC device ID
-|boardTdmInfoIndex            |Index to numBoardTdmInfo array
-|pBoardTdmSpiInfo             |SPI interface number per device
 |pBoardUsbInfo                |Struct describing USB mapping per board (see Section link:https://github.com/MarvellEmbeddedProcessors/u-boot-armada38x/wiki/Porting-Hardware-Adaptation-Layer/#usb-mapping[USB Mapping] for details)
 |numBoardUsbInfo              |Number of USB devices in *pBoardUsbInfo* structure.
 |========================
@@ -141,7 +137,7 @@ MV_BOARD_TWSI_INFO armada_38x_customer_0_BoardTwsiDev[] = {
 ==== PHY Configuration
 *NOTE:* The PHY configuration setup must correspond to the PHY devices initialized. See section link:https://github.com/MarvellEmbeddedProcessors/u-boot-armada38x/wiki/Porting-U-Boot#adding-support-for-a-new-phy-device[Adding Support for a New PHY Device] in the "Porting U-Boot" Wiki.
 
-The PHY specification is defined in the file *mvBoardEnvLib38x.h*
+The PHY specification is defined in the MV_BOARD_MAC_INFO structure in the file *mvBoardEnvLib.h*
 
 ----
 in mvBoardEnvLib38x.h :
@@ -178,7 +174,6 @@ In the following example:
 MV_BOARD_MAC_INFO armada_38x_customer_board_0_InfoBoardMacInfo[] = 
 {
 	  {BOARD_MAC_SPEED_AUTO, 0x0, 0x0, MV_TRUE}
-},
 	  {BOARD_MAC_SPEED_AUTO, 0x1, 0x1, MV_TRUE},
 };
 ----
@@ -186,7 +181,7 @@ MV_BOARD_MAC_INFO armada_38x_customer_board_0_InfoBoardMacInfo[] =
 ==== NOR and SPI Configuration
 *NOTE:* When modifying the PHY configuration, an adequate PHY initialization sequence must be used. The PHY initialization sequence is set in routine *mvBoardEgigaPhyInit()* in file *board/mv_ebu/common/USP/mv_phy.c*.
 
-For NOR and SPI configuration, update the pDevCsInfo structures or place NULL in the pointer location in the board information structure.
+For NOR and SPI configuration, update the MV_DEV_CS_INFO structures or place NULL in the pointer location in the board information structure.
 
 Table MV_DEV_CS_INFO Parameters describes the MV_DEV_CS_INFO structure parameters.
 
@@ -267,14 +262,14 @@ MV_DEV_CS_INFO armada_38x(or armada_39x)_customerInfoBoardDeCsInfo[] = {
 }
 ----
 
-==== Enable CPSS Switching Services Commands in ARMADA 38x
+==== Enable CPSS Switching Services Commands
 To enable CPSS Switching Services commands, enable the isAmc entry in the board structure, in the *mvBoardEnvSpec38x.c* file, as shown below:
 ----
 .isAmc = MV_TRUE
 ----
 
 ==== USB Mapping
-To configure the USB mapping to board, update the *pBoardUsbInfo* structure or place NULL in the pointer location in the board information structure in *pBoardUsbInfo*.
+To configure the USB mapping to board, update the *MV_BOARD_USB* structure or place NULL in the pointer location in the board information structure.
 
 The following table MV_BOARD_USB Structure USB Mapping describes the MV_BOARD_USB structure definition:
 
@@ -300,7 +295,7 @@ MV_BOARD_USB_INFO armada_38x_customer_0_InfoBoardUsbInfo[] = {
 };
 ----
 
-==== SOHO Switch Configuration in ARMADA 38x
+==== SOHO Switch Configuration
 To configure the SOHO Switch definition, update the MV_BOARD_SWITCH_INFO structure according to the following, or place NULL in the pointer (pSwitchInfo) in location in the board information structure.
 For the Linux configuration, see Section "SOHO Switch" on Linux Porting Guide of the *linux-armada38x* repository:
 link:https://github.com/MarvellEmbeddedProcessors/linux-armada38x/wiki/Linux-Porting-Guide#soho-switch[Linux Porting Guide - SOHO Switch]
@@ -351,3 +346,69 @@ struct MV_BOARD_SWITCH_INFO db88f68xxSwitchInfo[] = {
 	}
 };
 ----
+
+==== Post GPIO callback (Optional)
+Special GPIO pull-up/down flow required after board initialization, can be implemented in a pre-defined GPIO callback routine, which is called as the final step of mvBoardEnvInit() flow.
+
+----
+void A38x_CUSTOMER_BOARD_0_gpp_callback(MV_BOARD_INFO *board) 
+{
+           /* Implement special GPIO/MPP post configuration here */
+}
+----
+
+For example, use SolidRun's ClearFog GPIO callback implementation as reference:
+In this example, the following was implemented:
+
+. Post board configuration toggle of GPIO41, to reset Switch and PHY on their board.
+. Update IO expander values for special IO unit configuration
+
+----
+void A38x_CLEARFOG_BOARD_gpp_callback(MV_BOARD_INFO *board) {
+           /* Toggle GPIO41 to reset on-board switch and phy */
+           /* Set GPIO41 as output enabled */
+           MV_REG_BIT_RESET (GPP_DATA_OUT_REG(1), BIT9);
+           /* Reset output value */
+           MV_REG_BIT_RESET (GPP_DATA_OUT_EN_REG(1), BIT9);
+           /* Set output value */
+           mvOsDelay(1);
+           MV_REG_BIT_SET (GPP_DATA_OUT_EN_REG(1), BIT9);
+           mvOsDelay(10);
+           /* Update on-board IO expander with pre-defined values:
+           * USB3 current limiter, and SFP_TX_DIS, deassert and assert 2*mini PCIe reset signals, */
+           mvBoardIoExpanderUpdate();
+}
+----
+
+*NOTE*: This section is optional only, and can also be used for other required board post-configuration.
+
+==== GPP Configuration
+To configure the GPP, update the MV_BOARD_GPP_INFO structure according to the following, or place NULL in the pointers: pBoardGppInfo and numBoardGppInfo in the board information structure.
+
+*Table: MV_BOARD_GPP_INFO Structure for GPP Configuration*
+[options="header"]
+[cols="3"]
+|========================
+|Field         |Description        |Comment
+|devClass      |Device class       |RTC, MV_SWITCH, USB_VBUS, ...).
+See MV_BOARD_GPP_CLASS to see the full list
+|gppPinNum     |Relevant GPP pin   |-1 if PPU mode / else IRQ number
+|========================
+
+Example:
+
+To configure the MPP, do the following for USB3 VBUS:
+----
+MV_BOARD_GPP_INFO armada_38x_customer_0_GppInfo[] =
+{
+/* {{MV_BOARD_GPP_CLASS	devClass, MV_U8	gppPinNum}} */
+/* USB_Host0 */ {BOARD_GPP_USB_VBUS,    44}, /* from MPP map */
+};
+----
+
+==== VBUS Configuration
+According to the USB3 standard, when a USB3 device detects Power On Reset or Warm Reset, it starts the Link Training process. After power up or board reset, the USB3 device starts the Link Training process. Since the USB SERDES of the Marvell SoC is not initialized, the USB3 device might end the link negotiation as HS (USB2) and not SS (USB3).
+To overcome this issue, the device VBUS is controlled by connecting one of the SoC MPPs to the current-limiter enable pin. Ensure that the default configuration of the current-limit device is disabled during reset so that the VBUS is off. This connectivity enables the software to control the enabling of the current-limit device and turn on the VBUS.
+The software controls the VBUS power on/off of the USB device. The Marvell SDK implements this method on both U-boot and Linux.
+For more details refer to TB-335: USB VBUS Control.
+To configure the MPP, refer to the GPP Configuration section.
