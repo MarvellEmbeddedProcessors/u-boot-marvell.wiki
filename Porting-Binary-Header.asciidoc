@@ -354,6 +354,8 @@ The following is an example of this:
 ----
 Also update in the relevant topology entry, the *speedBinIndex* field. The list of DDR4 speed bins supported is placed in *inc/common/mvDdr3TopolgyDef.h* under the #else of the DDR3 speed bins, listed under *#ifdef CONFIG_DDR3*.
 
+The speedBinIndex field and busWidth definitions for DDR4 speed bins supported are placed in *ddr3_a38x_topology.h* under the #else of the DDR3 definitions under *#ifdef CONFIG_DDR3*.
+
 === DDR3 Training
 By default, the DDR3 training is compiled, and the resulting library file *ddr3_training_a38x.lib* is placed under  *tools\marvell\bin_hdr\src_ddr\ddr3libv2*.
 
