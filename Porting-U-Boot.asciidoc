@@ -69,20 +69,17 @@ The system configuration is located in file *board/mv_ebu/a38x/mvSysHwConfig.h*.
 The Marvell software package uses predefined flags for adding and removing support for various interfaces and features from the compilation sequence. The following are definitions of units supported by the SoC:
 ----
 #define MV_INCLUDE_PEX
+#define MV_INCLUDE_INTEG_SATA
 #define MV_INCLUDE_GIG_ETH
-#define OLD_CESA_HAL
-#define MV_INCLUDE_USB
 #define MV_INCLUDE_TWSI
 #define MV_INCLUDE_UART
-#define MV_INCLUDE_TDM
-#define MV_INCLUDE_AUDIO
 #define MV_INCLUDE_XOR
-#define CONFIG_SATA_AHCI_MV /* shared for u-boot and linux*/
-#define MV_INCLUDE_SATA /* only on u-boot */
 #define MV_INCLUDE_SDIO
 #define MV_INCLUDE_RTC
-#define MV_INCLUDE_CLK_PWR_CNTRL
-#define MV_INCLUDE_SWITC
+#define MV_INCLUDE_USB
+#define MV_INCLUDE_SATA
+#define MV_INCLUDE_INTEG_SATA#define MV_INCLUDE_TDM
+#define MV_INCLUDE_SWITCH
 ----
 
 === Adding Support for a New PHY Device
