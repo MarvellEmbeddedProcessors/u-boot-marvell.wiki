@@ -250,7 +250,7 @@ INTERFACE_BUS_MASK_16BIT, /* Buses mask */
 }
 ----
 
-==== Device DRAM Modes of 38x
+==== Device DRAM Modes
 DRAM modes structures contains the STATIC Dunit configuration per board per frequency. If the compilation flag SUPPORT_STATIC_DUNIT_CONFIG is defined, and the parameter *genericInitController* is set to 0, the DDR initialization flow executes the static configuration of DDR (rather than the dynamic algorithm). The genericInitController variable is a global variable, defined under *tools/marvell/bin_hdr/src_ddr/ddr3_init_tipv2.c*.
 DRAM mode configuration is defined in the *ddr3_a38x_vars.h* file, with existing definitions for 2 customer boards. The table entry is selected according to the board ID index, which is selected before compilation and returned by the *mvBoardIdIndexGet()* routine.
 
@@ -311,11 +311,10 @@ The function is implemented in ddr3_init_tipv2.c and is used per SoC as shown be
 |RTT_NOM              |SDRAM Input Nominal ODT (On-die termination)
 |RTT_WR               |SDRAM Input Dynamic ODT (On-die termination)
 |========================
-The default defines is configured according to the Marvell recommendation (Marvell recommends using dynamic DDR configuration). Each define may be changed to a different value according to Marvell field engineer recommendations.
+
+*NOTE*: The default defines is configured according to the Marvell recommendation (Marvell recommends using dynamic DDR configuration). Each define may be changed to a different value according to Marvell field engineer recommendations.
 
 ==== DDR3 Logging
-The purpose of DDR3 logs is to support DDR3 debugging. Table *Log Levels* describes the logging options.
-   
 The DDR3 logging level can be modified by calling *ddr3HwsSetLogLevel()* function with blocks and levels defined in *tools/marvell/bin_hdr/inc/common/mvDdr3LoggingDef.h*.
 
 Table *Log Levels* describes the log levels that can be selected. Contact your Marvell field application engineer with these logs if there is a problem.
@@ -352,13 +351,11 @@ DDR4 porting is the same as DDR3 porting. To compile the U-Boot image, add the *
 The following is an example of this:
 ----
 /build.pl -f spi -v 15t1 -i spi -b armada_38x_customer0 –c -m4
-/build.pl -f spi -v 15t1 -i spi -b armada_39x_customer0 –c -m4
 ----
 Also update in the relevant topology entry, the *speedBinIndex* field. The list of DDR4 speed bins supported is placed in *inc/common/mvDdr3TopolgyDef.h* under the #else of the DDR3 speed bins, listed under *#ifdef CONFIG_DDR3*.
 
 === DDR3 Training
-By default, the DDR3 training is not compiled, and the pre-compiled DDR3 library file *ddr3_training_a38x.lib* is linked to the image of the binary header.
-To re-compile the DDR3 library, use the following new build flag *"-d2"* in invocation of the build script *build.pl*, that will recompile DDR3 sources under *tools\marvell\bin_hdr\src_ddr\ddr3libv2*.
+By default, the DDR3 training is compiled, and the resulting library file *ddr3_training_a38x.lib* is placed under  *tools\marvell\bin_hdr\src_ddr\ddr3libv2*.
 
 *NOTE:* Generally, the DDR3 sources should not be modified. To modify the DDR3 training, contact your Marvell application engineer.
 
